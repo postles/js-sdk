@@ -1,6 +1,6 @@
 {
   "name": "@postles/js-sdk",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Postles Javascript SDK for collecting events",
   "scripts": {
     "package:build": "rimraf lib/ && npm run package:build:esm && npm run package:build:cjs",
