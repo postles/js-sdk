@@ -1,7 +1,7 @@
 # Postles JS SDK
 
 ## Installation
-To install the SDK, use Yarn, npm, or a script tag:
+To install the SDK, use Yarn or npm:
 
 - npm
 ```
@@ -13,45 +13,32 @@ npm install @postles/js-sdk
 yarn add @postles/js-sdk
 ```
 
-script tag
-
-```
-<script src="https://unpkg.com/@postles/js-sdk/lib/esm/index.js"></script>
-```
-
 ## Usage
 The SDK can be used both on the server or in the web browser. The main difference is that on the Browser the identified user will be cached vs in Node where you'll need to pass in identifiers on every request.
 
 ### Initialize
 Before using any methods, the library must be initialized with an API key and URL endpoint.
 
-If you aren't accessing the SDK via script tag, start by importing the Postles SDK:
+Import the SDK from the installed package:
 ```typescript
 
-// 
-const { Client /** or BrowserClient */ } = require('@postles/js-sdk')
+const { Client, BrowserClient } = require('@postles/js-sdk')
 
 // Or
-import { Client /** or BrowserClient */ } from '@postles/js-sdk'
+import { Client, BrowserClient } from '@postles/js-sdk'
 ```
 
 Then you can initialize the library:
 ```typescript
 // Node
 const client = new Client({
-    apiKey: "XXX-XXX",
+    apiKey: "sk_your_secret_key",
     urlEndpoint: "https://app.postles.com/api"
 })
 
 // Browser
 const client = new BrowserClient({
-    apiKey: "XXX-XXX",
-    urlEndpoint: "https://app.postles.com/api"
-})
-
-// Or global script
-Postles.initialize({
-    apiKey: "XXX-XXX",
+    apiKey: "pk_your_public_key",
     urlEndpoint: "https://app.postles.com/api"
 })
 ```
@@ -67,14 +54,6 @@ client.identify({
     email: "email@email.com",
     traits: {},
 })
-
-// Or global script
-Postles.identify({
-    externalId: "XXX-XXX",
-    phone: "+1234567890",
-    email: "email@email.com",
-    traits: {},
-})
 ```
 
 ### Events
@@ -83,14 +62,6 @@ If you want to trigger a journey and list updates off of things a user does with
 
 // Client
 client.track({
-    event: "Tapped Button",
-    properties: {
-        "Key": "Value",
-    },
-})
-
-// Or global script
-Postles.track({
     event: "Tapped Button",
     properties: {
         "Key": "Value",
@@ -116,7 +87,7 @@ A topic's `state` is `subscribed`, `unsubscribed`, or `not_opted_in`. The last o
 
 In the browser the cached identifiers are used automatically. On the server (`Client`) pass the user's `externalId` (or `anonymousId`) on each call.
 
-The examples below import from the package. Via a script tag the same methods are on the global `Postles`, but `PostlesError` and `TOPIC_RESUBSCRIBE_LOCKED` are not, so a script-tag app compares `error.code` against `4004` directly.
+The examples below import from the package.
 
 #### Rendering a preference center
 `getTopicChannels()` returns one section per channel, already grouped, ordered and flagged the way a preference screen renders it. Show the topic toggles only when the channel has more than one topic or any opt-in topic; a channel with a single opt-out topic needs nothing but its master switch. While a channel is paused, leave its topic toggles visible but disabled.

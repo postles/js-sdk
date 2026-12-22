@@ -258,7 +258,7 @@ export class Client {
     }
 
     async setTopic({ subscriptionId, state, anonymousId, externalId }: SetTopicProps): Promise<void> {
-        await this.#request(`subscriptions/${subscriptionId}`, {
+        await this.#request(`subscriptions/${encodeURIComponent(String(subscriptionId))}`, {
             method: 'PUT',
             body: {
                 anonymous_id: anonymousId,
@@ -339,6 +339,11 @@ export class BrowserClient extends Client {
     #client: Client
 
     constructor(props: ClientProps) {
+        const endpoint = new URL(props.urlEndpoint)
+        if (props.apiKey.startsWith('sk_')) throw new Error('BrowserClient requires a public API key')
+        if (endpoint.protocol !== 'https:' && !(endpoint.protocol === 'http:' && ['localhost', '127.0.0.1'].includes(endpoint.hostname))) {
+            throw new Error('BrowserClient requires an HTTPS endpoint outside localhost')
+        }
         super(props)
         this.#client = new Client(props)
     }

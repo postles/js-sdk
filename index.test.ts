@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Client, PostlesError, TOPIC_RESUBSCRIBE_LOCKED } from './index'
+import { BrowserClient, Client, PostlesError, TOPIC_RESUBSCRIBE_LOCKED } from './index'
 
 const client = new Client({ apiKey: 'test-key', urlEndpoint: 'https://example.test/api' })
 
@@ -15,6 +15,17 @@ const respondWith = (status: number, body?: unknown) => {
 
 afterEach(() => {
     vi.unstubAllGlobals()
+})
+
+describe('BrowserClient', () => {
+    it('rejects secret keys and insecure remote endpoints', () => {
+        const props = { apiKey: 'pk_test', urlEndpoint: 'https://example.test/api' }
+        expect(() => new BrowserClient({ ...props, apiKey: 'sk_x' })).toThrow()
+        expect(() => new BrowserClient({ ...props, urlEndpoint: 'http://example.test/api' })).toThrow()
+        vi.stubGlobal('crypto', { getRandomValues: (values: Uint8Array) => values.fill(1) })
+        expect(() => new BrowserClient({ ...props, urlEndpoint: 'http://localhost:3000/api' })).not.toThrow()
+        expect(() => new BrowserClient({ ...props, urlEndpoint: 'http://127.0.0.1:3000/api' })).not.toThrow()
+    })
 })
 
 describe('getTopicChannels', () => {
